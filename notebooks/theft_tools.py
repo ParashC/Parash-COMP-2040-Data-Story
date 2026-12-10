@@ -12,7 +12,7 @@ def count_repeats(df, columns):
 
     Returns an integer count; 0 means one row per combination of `columns`.
 
-    Used in: 01-explore
+    Used in: 01-explore, 02-clean (on both datasets), and load_releases.
     """
     return int(df.duplicated(subset=columns, keep=False).sum())
 
@@ -22,7 +22,7 @@ def load_releases(paths, key):
 
     Returns a single combined DataFrame, or raises ValueError if `key` repeats across files.
 
-    Used in: 01-explore
+    Used in: 01-explore and 02-clean
     """
     file_paths = [Path(path) for path in paths]
     if not file_paths:
@@ -37,4 +37,26 @@ def load_releases(paths, key):
     print(f"{len(file_paths)} file(s), {len(combined):,} rows")
     
     return combined
+
+
+def unmatched(left, right, on):
+    """Return sorted values of `on` in `left` that have no matching row in `right`.
+
+    Returns a sorted list of unmatched key values (ignoring missing values).
+
+    Used in: 02-clean, to check both sides of the neighbourhood join.
+    """
+    right_keys = set(right[on].dropna())
+    left_keys = left[on].dropna().unique()
+    return sorted(v for v in left_keys if v not in right_keys)
+
+
+def per_1000(counts, population):
+    """Calculate an incident rate per 1,000 residents.
+
+    Returns a pandas Series of rates per 1,000 people.
+
+    Used in: 02-clean
+    """
+    return counts / population * 1000
 
